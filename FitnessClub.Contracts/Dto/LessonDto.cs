@@ -28,7 +28,7 @@ public class LessonDto
     /// <summary>
     /// Дата и время окончания
     /// </summary>
-    public DateTime? DateEnd { get; init; }
+    public DateTime DateEnd { get; init; }
 
     /// <summary>
     /// Название зала

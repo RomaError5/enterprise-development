@@ -30,7 +30,8 @@ public class LessonEditDto
     /// <summary>
     /// Дата и время окончания
     /// </summary>
-    public DateTime? DateEnd { get; set; }
+    [Required(ErrorMessage = "Дата и время окончания обязательны")]
+    public DateTime DateEnd { get; set; }
 
     /// <summary>
     /// Название зала
