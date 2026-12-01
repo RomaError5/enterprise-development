@@ -52,6 +52,8 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
                 .HasMaxLength(100)
                 .IsRequired();
 
+            entity.HasIndex(s => s.Name).IsUnique();
+
             entity.HasData(SeedData.Specializations);
         });
 
@@ -60,6 +62,8 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
             entity.Property(t => t.PassportNumber)
                 .HasMaxLength(20)
                 .IsRequired();
+
+            entity.HasIndex(t => t.PassportNumber).IsUnique();
 
             entity.Property(t => t.FullName)
                 .HasMaxLength(150)
@@ -86,6 +90,8 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
             entity.Property(c => c.Phone)
                 .HasMaxLength(20)
                 .IsRequired();
+
+            entity.HasIndex(c => c.PassportNumber).IsUnique();
 
             entity.HasData(SeedData.Clients);
         });

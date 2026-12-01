@@ -13,10 +13,15 @@ public class FitnessClubDbContextFactory : IDesignTimeDbContextFactory<FitnessCl
     /// </summary>
     /// <param name="args">Аргументы командной строки</param>
     /// <returns>Контекст базы данных</returns>
+    /// <exception cref="InvalidOperationException">Переменная окружения не задана</exception>
     public FitnessClubDbContext CreateDbContext(string[] args)
     {
+        var connectionString = Environment.GetEnvironmentVariable("FITNESSCLUB_DB_CONNECTION")
+            ?? throw new InvalidOperationException(
+                "Строка подключения не задана: укажите переменную окружения 'FITNESSCLUB_DB_CONNECTION'");
+
         var options = new DbContextOptionsBuilder<FitnessClubDbContext>()
-            .UseNpgsql("Host=localhost;Port=5432;Database=fitnessclub;Username=postgres;Password=postgres")
+            .UseNpgsql(connectionString)
             .Options;
 
         return new FitnessClubDbContext(options);
