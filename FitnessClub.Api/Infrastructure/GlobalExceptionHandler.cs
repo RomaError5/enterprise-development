@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
+using Npgsql;
 
 namespace FitnessClub.Api.Infrastructure;
 
@@ -13,11 +14,12 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
     /// </summary>
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        var (statusCode, title) = exception switch
+        var (statusCode, title, detail) = exception switch
         {
-            KeyNotFoundException => (StatusCodes.Status404NotFound, "Запись не найдена"),
-            ArgumentException => (StatusCodes.Status400BadRequest, "Некорректный запрос"),
-            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера"),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Запись не найдена", exception.Message),
+            ArgumentException => (StatusCodes.Status400BadRequest, "Некорректный запрос", exception.Message),
+            PostgresException => (StatusCodes.Status409Conflict, "Конфликт данных", exception.Message),
+            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", null),
         };
 
         if (statusCode == StatusCodes.Status500InternalServerError)
@@ -33,7 +35,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 
         await Results.Problem(
             title: title,
-            detail: statusCode < 500 ? exception.Message : null,
+            detail: detail,
             statusCode: statusCode)
             .ExecuteAsync(httpContext);
 
