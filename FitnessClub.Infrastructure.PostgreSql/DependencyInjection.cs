@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<ITrainerRepository, TrainerRepository>();
         services.AddScoped<ILessonRepository, LessonRepository>();
+        services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
 
         return services;
     }

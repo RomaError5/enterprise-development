@@ -21,7 +21,7 @@ public class LessonService(
     /// <exception cref="ArgumentException">Дата окончания не позже даты начала</exception>
     protected override Task ValidateAsync(LessonEditDto editDto)
     {
-        if (editDto.DateEnd.HasValue && editDto.DateEnd.Value <= editDto.DateStart)
+        if (editDto.DateEnd <= editDto.DateStart)
             throw new ArgumentException("Дата окончания занятия должна быть позже даты начала");
 
         return Task.CompletedTask;

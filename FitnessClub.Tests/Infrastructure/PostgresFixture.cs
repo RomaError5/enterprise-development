@@ -1,7 +1,11 @@
+using Aspire.Hosting;
+using Aspire.Hosting.Testing;
+using FitnessClub.Application;
 using FitnessClub.Infrastructure.PostgreSql;
 using FitnessClub.Infrastructure.PostgreSql.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace FitnessClub.Tests.Infrastructure;
 
@@ -14,22 +18,30 @@ public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>;
 /// <summary>
 /// Фикстура уровня коллекции
 /// </summary>
-public sealed class PostgresFixture : IDisposable
+public sealed class PostgresFixture : IAsyncDisposable
 {
     /// <summary>
-    /// Переменная окружения для переопределения строки подключения к тестовой БД
+    /// Таймаут на старт AppHost и ожидание готовности PostgreSQL
     /// </summary>
-    public const string ConnectionStringEnvVar = "FITNESSCLUB_TESTS_CONNECTION";
+    private static readonly TimeSpan _startupTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Строка подключения к тестовой базе fitnessclub_tests
+    /// Имя ресурса БД в AppHost (postgres.AddDatabase("fitnessclub"))
     /// </summary>
-    public string ConnectionString { get; } =
-        Environment.GetEnvironmentVariable(ConnectionStringEnvVar)
-        ?? "Host=localhost;Port=5432;Database=fitnessclub_tests;Username=postgres;Password=postgres";
+    private const string DatabaseResourceName = "fitnessclub";
 
     /// <summary>
-    /// DI-контейнер с DbContext и репозиториями PostgreSql-хранилища
+    /// Логическая база тестов: отделяет тестовые данные от базы fitnessclub, с которой работает запущенный в AppHost API
+    /// </summary>
+    private const string TestsDatabaseName = "fitnessclub_tests";
+
+    /// <summary>
+    /// Запущенное тестовое приложение (AppHost: PostgreSQL-контейнер и REST API)
+    /// </summary>
+    private DistributedApplication? _app;
+
+    /// <summary>
+    /// DI-контейнер с DbContext, репозиториями и сервисами
     /// </summary>
     private ServiceProvider? _services;
 
@@ -41,7 +53,7 @@ public sealed class PostgresFixture : IDisposable
     /// <summary>
     /// Открывает DI-область
     /// </summary>
-    /// <returns>DI-область с DbContext и репозиториями</returns>
+    /// <returns>DI-область с DbContext, репозиториями и сервисами</returns>
     public Task<IServiceScope> CreateScopeAsync()
     {
         _initTask ??= InitializeCoreAsync();
@@ -57,30 +69,62 @@ public sealed class PostgresFixture : IDisposable
     }
 
     /// <summary>
-    /// Пересоздаёт тестовую базу и строит DI-контейнер
+    /// Поднимает AppHost через DistributedApplicationTestingBuilder
     /// </summary>
     private async Task InitializeCoreAsync()
     {
+        var appHost = await DistributedApplicationTestingBuilder
+            .CreateAsync<Projects.FitnessClub_AppHost>()
+            .WaitAsync(_startupTimeout);
+
+        _app = await appHost.BuildAsync().WaitAsync(_startupTimeout);
+        await _app.StartAsync().WaitAsync(_startupTimeout);
+
+        await _app.ResourceNotifications
+            .WaitForResourceHealthyAsync("postgres")
+            .WaitAsync(_startupTimeout);
+
+        var appHostConnectionString = await _app.GetConnectionStringAsync(DatabaseResourceName)
+            ?? throw new InvalidOperationException(
+                $"Не удалось получить строку подключения для ресурса \"{DatabaseResourceName}\" из AppHost");
+
+        var connectionString = new NpgsqlConnectionStringBuilder(appHostConnectionString)
+        {
+            Database = TestsDatabaseName,
+        }.ConnectionString;
+
         var options = new DbContextOptionsBuilder<FitnessClubDbContext>()
-            .UseNpgsql(ConnectionString)
+            .UseNpgsql(connectionString)
             .Options;
 
-        await using var db = new FitnessClubDbContext(options);
-        await db.Database.EnsureDeletedAsync();
-        await db.Database.MigrateAsync();
+        await using (var db = new FitnessClubDbContext(options))
+        {
+            await db.Database.EnsureDeletedAsync();
+            await db.Database.MigrateAsync();
+        }
 
         var services = new ServiceCollection();
-        services.AddDbContext<FitnessClubDbContext>(o => o.UseNpgsql(ConnectionString));
+        services.AddDbContext<FitnessClubDbContext>(o => o.UseNpgsql(connectionString));
         services.AddPostgreSqlRepositories();
+        services.AddApplicationServices();
         _services = services.BuildServiceProvider();
     }
 
     /// <summary>
-    /// Останавливает DI-контейнер
+    /// Останавливает DI-контейнер и тестовое приложение
     /// </summary>
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        _services?.DisposeAsync().AsTask().GetAwaiter().GetResult();
-        _services = null;
+        if (_services is not null)
+        {
+            await _services.DisposeAsync();
+            _services = null;
+        }
+
+        if (_app is not null)
+        {
+            await _app.DisposeAsync();
+            _app = null;
+        }
     }
 }

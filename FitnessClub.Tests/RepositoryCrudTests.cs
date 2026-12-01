@@ -70,6 +70,7 @@ public class RepositoryCrudTests(PostgresFixture postgres)
             Client = client,
             Trainer = trainer,
             DateStart = new DateTime(SeedData.SeedDate.Year, SeedData.SeedDate.Month, 25, 20, 0, 0),
+            DateEnd = new DateTime(SeedData.SeedDate.Year, SeedData.SeedDate.Month, 25, 21, 0, 0),
             Hall = "Основной зал",
             IsTrial = true,
         });

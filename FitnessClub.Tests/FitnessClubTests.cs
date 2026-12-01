@@ -1,3 +1,4 @@
+using FitnessClub.Contracts.Interfaces;
 using FitnessClub.Domain.Interfaces;
 using FitnessClub.Infrastructure.PostgreSql.Data;
 using FitnessClub.Tests.Infrastructure;
@@ -33,17 +34,11 @@ public class FitnessClubTests(PostgresFixture postgres)
         ];
 
         using var scope = await postgres.CreateScopeAsync();
-        var trainers = await scope.ServiceProvider
-            .GetRequiredService<ITrainerRepository>()
-            .ReadAll();
+        var analytics = scope.ServiceProvider.GetRequiredService<IAnalyticsService>();
 
-        var actual = trainers
-            .Where(t => t.ExperienceYears >= 5)
-            .OrderBy(t => t.FullName)
-            .Select(t => t.FullName)
-            .ToArray();
+        var trainers = await analytics.GetTrainersWithExperienceAsync(5);
 
-        Assert.Equal(expected, actual);
+        Assert.Equal(expected, trainers.Select(t => t.FullName).ToArray());
     }
 
     /// <summary>
@@ -87,19 +82,13 @@ public class FitnessClubTests(PostgresFixture postgres)
     public async Task HallAvailability_MatchesSchedule(int day, int hour, int minute, bool expected)
     {
         using var scope = await postgres.CreateScopeAsync();
-        var lessons = await scope.ServiceProvider
-            .GetRequiredService<ILessonRepository>()
-            .ReadAll();
-
-        bool IsHallAvailable(string hall, DateTime time) =>
-            !lessons.Any(l =>
-                l.Hall == hall &&
-                l.DateStart <= time &&
-                time < l.DateEnd);
+        var analytics = scope.ServiceProvider.GetRequiredService<IAnalyticsService>();
 
         var time = new DateTime(Today.Year, Today.Month, day, hour, minute, 0);
 
-        Assert.Equal(expected, IsHallAvailable("Зал единоборств", time));
+        var availability = await analytics.CheckHallAvailabilityAsync("Зал единоборств", time);
+
+        Assert.Equal(expected, availability.IsAvailable);
     }
 
     /// <summary>
@@ -148,17 +137,11 @@ public class FitnessClubTests(PostgresFixture postgres)
         int[] expectedCounts = [6, 4, 3, 2, 1];
 
         using var scope = await postgres.CreateScopeAsync();
-        var lessons = await scope.ServiceProvider
-            .GetRequiredService<ILessonRepository>()
-            .ReadAll();
+        var analytics = scope.ServiceProvider.GetRequiredService<IAnalyticsService>();
 
-        var top = lessons
-            .GroupBy(l => l.Trainer)
-            .OrderByDescending(g => g.Count())
-            .Take(5)
-            .ToArray();
+        var top = await analytics.GetTopPopularTrainersAsync();
 
-        Assert.Equal(expected, top.Select(g => g.Key.FullName).ToArray());
-        Assert.Equal(expectedCounts, top.Select(g => g.Count()).ToArray());
+        Assert.Equal(expected, top.Select(t => t.FullName).ToArray());
+        Assert.Equal(expectedCounts, top.Select(t => t.LessonsCount).ToArray());
     }
 }
