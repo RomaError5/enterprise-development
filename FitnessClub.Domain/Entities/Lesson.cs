@@ -40,7 +40,7 @@ public class Lesson : IEntity
     /// <summary>
     /// Дата и время окончания занятия
     /// </summary>
-    public DateTime? DateEnd { get; set; }
+    public required DateTime DateEnd { get; set; }
 
     /// <summary>
     /// Название зала, в котором проходит занятие

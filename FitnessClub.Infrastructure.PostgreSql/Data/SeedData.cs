@@ -69,25 +69,25 @@ public static class SeedData
     /// </summary>
     public static IEnumerable<object> Lessons =>
     [
-        new { Id = 1,  ClientId = 1,  TrainerId = 3, DateStart = S(5, 10),             DateEnd = (DateTime?)null,          Hall = "Зал йоги",        IsTrial = true },
-        new { Id = 2,  ClientId = 2,  TrainerId = 3, DateStart = S(10, 12),            DateEnd = (DateTime?)null,          Hall = "Зал йоги",        IsTrial = false },
-        new { Id = 3,  ClientId = 3,  TrainerId = 5, DateStart = S(15, 18),            DateEnd = (DateTime?)null,          Hall = "Зал йоги",        IsTrial = false },
-        new { Id = 4,  ClientId = 1,  TrainerId = 3, DateStart = S(5, 10).AddMonths(-1), DateEnd = (DateTime?)null,        Hall = "Зал йоги",        IsTrial = false },
+        new { Id = 1,  ClientId = 1,  TrainerId = 3, DateStart = S(5, 10),               DateEnd = S(5, 10).AddHours(1),               Hall = "Зал йоги",        IsTrial = true },
+        new { Id = 2,  ClientId = 2,  TrainerId = 3, DateStart = S(10, 12),              DateEnd = S(10, 12).AddHours(1),              Hall = "Зал йоги",        IsTrial = false },
+        new { Id = 3,  ClientId = 3,  TrainerId = 5, DateStart = S(15, 18),              DateEnd = S(15, 18).AddHours(1),              Hall = "Зал йоги",        IsTrial = false },
+        new { Id = 4,  ClientId = 1,  TrainerId = 3, DateStart = S(5, 10).AddMonths(-1), DateEnd = S(5, 10).AddMonths(-1).AddHours(1), Hall = "Зал йоги",        IsTrial = false },
 
-        new { Id = 5,  ClientId = 4,  TrainerId = 1, DateStart = S(3, 9),              DateEnd = (DateTime?)null,          Hall = "Основной зал",    IsTrial = false },
-        new { Id = 6,  ClientId = 5,  TrainerId = 1, DateStart = S(8, 11),             DateEnd = (DateTime?)null,          Hall = "Основной зал",    IsTrial = false },
-        new { Id = 7,  ClientId = 6,  TrainerId = 1, DateStart = S(12, 16),            DateEnd = (DateTime?)null,          Hall = "Основной зал",    IsTrial = false },
-        new { Id = 8,  ClientId = 7,  TrainerId = 1, DateStart = S(20, 19),            DateEnd = (DateTime?)null,          Hall = "Основной зал",    IsTrial = true },
-        new { Id = 9,  ClientId = 8,  TrainerId = 1, DateStart = S(22, 8),             DateEnd = (DateTime?)S(22, 8).AddMinutes(30), Hall = "Основной зал", IsTrial = false },
-        new { Id = 10, ClientId = 9,  TrainerId = 1, DateStart = S(5, 10).AddMonths(1), DateEnd = (DateTime?)null,         Hall = "Основной зал",    IsTrial = false },
+        new { Id = 5,  ClientId = 4,  TrainerId = 1, DateStart = S(3, 9),                DateEnd = S(3, 9).AddHours(1),                Hall = "Основной зал",    IsTrial = false },
+        new { Id = 6,  ClientId = 5,  TrainerId = 1, DateStart = S(8, 11),               DateEnd = S(8, 11).AddHours(1),               Hall = "Основной зал",    IsTrial = false },
+        new { Id = 7,  ClientId = 6,  TrainerId = 1, DateStart = S(12, 16),              DateEnd = S(12, 16).AddHours(1),              Hall = "Основной зал",    IsTrial = false },
+        new { Id = 8,  ClientId = 7,  TrainerId = 1, DateStart = S(20, 19),              DateEnd = S(20, 19).AddHours(1),              Hall = "Основной зал",    IsTrial = true },
+        new { Id = 9,  ClientId = 8,  TrainerId = 1, DateStart = S(22, 8),               DateEnd = S(22, 8).AddMinutes(30),            Hall = "Основной зал",    IsTrial = false },
+        new { Id = 10, ClientId = 9,  TrainerId = 1, DateStart = S(5, 10).AddMonths(1),  DateEnd = S(5, 10).AddMonths(1).AddHours(1),  Hall = "Основной зал",    IsTrial = false },
 
-        new { Id = 11, ClientId = 10, TrainerId = 2, DateStart = S(6, 10),             DateEnd = (DateTime?)null,          Hall = "Бассейн",         IsTrial = false },
-        new { Id = 12, ClientId = 1,  TrainerId = 2, DateStart = S(13, 10),            DateEnd = (DateTime?)S(13, 10).AddHours(1), Hall = "Бассейн", IsTrial = true },
-        new { Id = 13, ClientId = 2,  TrainerId = 2, DateStart = S(21, 10),            DateEnd = (DateTime?)null,          Hall = "Бассейн",         IsTrial = false },
-        new { Id = 14, ClientId = 3,  TrainerId = 2, DateStart = S(27, 10),            DateEnd = (DateTime?)null,          Hall = "Бассейн",         IsTrial = false },
+        new { Id = 11, ClientId = 10, TrainerId = 2, DateStart = S(6, 10),               DateEnd = S(6, 10).AddHours(1),               Hall = "Бассейн",         IsTrial = false },
+        new { Id = 12, ClientId = 1,  TrainerId = 2, DateStart = S(13, 10),              DateEnd = S(13, 10).AddHours(1),              Hall = "Бассейн",         IsTrial = true },
+        new { Id = 13, ClientId = 2,  TrainerId = 2, DateStart = S(21, 10),              DateEnd = S(21, 10).AddHours(1),              Hall = "Бассейн",         IsTrial = false },
+        new { Id = 14, ClientId = 3,  TrainerId = 2, DateStart = S(27, 10),              DateEnd = S(27, 10).AddHours(1),              Hall = "Бассейн",         IsTrial = false },
 
-        new { Id = 15, ClientId = 4,  TrainerId = 4, DateStart = S(7, 10),             DateEnd = (DateTime?)S(7, 10).AddMinutes(90), Hall = "Зал единоборств", IsTrial = false },
-        new { Id = 16, ClientId = 5,  TrainerId = 4, DateStart = S(14, 10),            DateEnd = (DateTime?)null,          Hall = "Зал единоборств", IsTrial = true },
+        new { Id = 15, ClientId = 4,  TrainerId = 4, DateStart = S(7, 10),               DateEnd = S(7, 10).AddMinutes(90),            Hall = "Зал единоборств", IsTrial = false },
+        new { Id = 16, ClientId = 5,  TrainerId = 4, DateStart = S(14, 10),              DateEnd = S(14, 10).AddHours(1),              Hall = "Зал единоборств", IsTrial = true },
     ];
 
     /// <summary>
