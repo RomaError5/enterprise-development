@@ -47,11 +47,12 @@ public class AnalyticsRepository(FitnessClubDbContext context) : IAnalyticsRepos
     /// <inheritdoc />
     public async Task<IReadOnlyList<PopularTrainerRow>> GetTopPopularTrainersAsync(int count) =>
         await context.Lessons
-            .GroupBy(l => l.TrainerId)
-            .Select(g => new PopularTrainerRow(
-                g.Key,
-                g.First().Trainer.FullName,
-                g.Count()))
+            .Join(context.Trainers,
+                l => l.TrainerId,
+                t => t.Id,
+                (l, t) => new { t.Id, t.FullName })
+            .GroupBy(x => new { x.Id, x.FullName })
+            .Select(g => new PopularTrainerRow(g.Key.Id, g.Key.FullName, g.Count()))
             .OrderByDescending(row => row.LessonsCount)
             .ThenBy(row => row.FullName)
             .Take(count)
