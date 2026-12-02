@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace FitnessClub.Api.Infrastructure;
@@ -18,7 +19,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         {
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Запись не найдена", exception.Message),
             ArgumentException => (StatusCodes.Status400BadRequest, "Некорректный запрос", exception.Message),
-            PostgresException => (StatusCodes.Status409Conflict, "Конфликт данных", exception.Message),
+            DbUpdateException { InnerException: PostgresException } => (StatusCodes.Status409Conflict, "Конфликт данных", exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", null),
         };
 
