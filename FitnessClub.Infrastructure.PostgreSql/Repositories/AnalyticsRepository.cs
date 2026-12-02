@@ -15,6 +15,7 @@ public class AnalyticsRepository(FitnessClubDbContext context) : IAnalyticsRepos
     /// <inheritdoc />
     public async Task<IReadOnlyList<Trainer>> GetTrainersWithExperienceAsync(int minYears) =>
         await context.Trainers
+            .Include(t => t.Specialization)
             .Where(t => t.ExperienceYears >= minYears)
             .OrderBy(t => t.FullName)
             .ToListAsync();
@@ -52,9 +53,9 @@ public class AnalyticsRepository(FitnessClubDbContext context) : IAnalyticsRepos
                 t => t.Id,
                 (l, t) => new { t.Id, t.FullName })
             .GroupBy(x => new { x.Id, x.FullName })
-            .Select(g => new PopularTrainerRow(g.Key.Id, g.Key.FullName, g.Count()))
-            .OrderByDescending(row => row.LessonsCount)
-            .ThenBy(row => row.FullName)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key.FullName)
             .Take(count)
+            .Select(g => new PopularTrainerRow(g.Key.Id, g.Key.FullName, g.Count()))
             .ToListAsync();
 }
