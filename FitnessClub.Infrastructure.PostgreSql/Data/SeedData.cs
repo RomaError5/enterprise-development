@@ -1,4 +1,3 @@
-using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Enums;
 
 namespace FitnessClub.Infrastructure.PostgreSql.Data;

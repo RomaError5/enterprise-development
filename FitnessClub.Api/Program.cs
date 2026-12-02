@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using FitnessClub.Api.Infrastructure;
 using FitnessClub.Application;
 using FitnessClub.Infrastructure.PostgreSql;
@@ -6,6 +5,7 @@ using FitnessClub.Infrastructure.PostgreSql.Data;
 using FitnessClub.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 

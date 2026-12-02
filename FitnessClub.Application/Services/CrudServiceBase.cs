@@ -1,5 +1,4 @@
 ﻿using FitnessClub.Contracts.Interfaces;
-using FitnessClub.Domain.Entities;
 using FitnessClub.Domain.Interfaces;
 
 namespace FitnessClub.Application.Services;
@@ -11,7 +10,7 @@ namespace FitnessClub.Application.Services;
 /// <typeparam name="TDto">Read-DTO</typeparam>
 /// <typeparam name="TEditDto">Edit-DTO</typeparam>
 /// <param name="repository">Репозиторий сущности</param>
-public abstract class CrudServiceBase<TEntity, TDto, TEditDto>(IRepository<TEntity> repository): ICrudService<TDto, TEditDto> where TEntity : class, IEntity where TDto : class where TEditDto : class
+public abstract class CrudServiceBase<TEntity, TDto, TEditDto>(IRepository<TEntity> repository) : ICrudService<TDto, TEditDto> where TEntity : class, IEntity where TDto : class where TEditDto : class
 {
     /// <summary>
     /// Создаёт запись и возвращает её

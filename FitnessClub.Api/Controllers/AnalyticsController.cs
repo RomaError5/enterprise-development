@@ -1,7 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-using FitnessClub.Contracts.Dto;
+﻿using FitnessClub.Contracts.Dto;
 using FitnessClub.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessClub.Api.Controllers;
 

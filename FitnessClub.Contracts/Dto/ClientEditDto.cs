@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using FitnessClub.Domain.Enums;
+﻿using FitnessClub.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessClub.Contracts.Dto;
 
