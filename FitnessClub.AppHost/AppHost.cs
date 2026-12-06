@@ -5,7 +5,7 @@ var postgres = builder.AddPostgres("postgres")
 
 var db = postgres.AddDatabase("fitnessclub");
 
-builder.AddProject<Projects.FitnessClub_Api>("api")
+builder.AddDotnetProject("api", Path.Combine("..", "FitnessClub.Api", "FitnessClub.Api.csproj"))
     .WithReference(db)
     .WaitFor(db);
 
