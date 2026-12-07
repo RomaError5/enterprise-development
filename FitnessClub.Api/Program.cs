@@ -1,3 +1,8 @@
+// FitnessClub.Api — точка сборки REST-приложения (ASP.NET Core)
+// При старте: ServiceDefaults (телеметрия, health-checks), подключение PostgreSQL через
+// Aspire-интеграцию, регистрация репозиториев и сервисов, Swagger с XML-комментариями
+// всех сборок решения и автоматическое применение миграций с seed-данными
+
 using FitnessClub.Api.Infrastructure;
 using FitnessClub.Application;
 using FitnessClub.Infrastructure.PostgreSql;

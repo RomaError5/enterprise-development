@@ -14,7 +14,7 @@ public interface IRepository<TEntity> where TEntity : IEntity
     /// <summary>
     /// Возвращает все сущности
     /// </summary>
-    /// <returns></returns>
+    /// <returns>Коллекция всех сущностей</returns>
     public Task<IReadOnlyList<TEntity>> ReadAll();
 
     /// <summary>

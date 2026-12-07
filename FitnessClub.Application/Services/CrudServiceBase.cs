@@ -15,7 +15,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TEditDto>(IRepository<TEnti
     /// <summary>
     /// Создаёт запись и возвращает её
     /// </summary>
-    /// <param name="editDto"></param>
+    /// <param name="editDto">Данные записи (edit-DTO)</param>
     public virtual async Task<TDto> Create(TEditDto editDto)
     {
         await ValidateAsync(editDto);
@@ -38,7 +38,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TEditDto>(IRepository<TEnti
     /// <summary>
     /// Возвращает запись по идентификатору
     /// </summary>
-    /// <param name="id">Индентификатор</param>
+    /// <param name="id">Идентификатор записи</param>
     /// <exception cref="KeyNotFoundException">Запись не найдена</exception>
     public async Task<TDto> Read(int id)
     {
@@ -51,8 +51,8 @@ public abstract class CrudServiceBase<TEntity, TDto, TEditDto>(IRepository<TEnti
     /// <summary>
     /// Обновляет запись и возвращает её
     /// </summary>
-    /// <param name="id">Идентификатор</param>
-    /// <param name="editDto"></param>
+    /// <param name="id">Идентификатор записи</param>
+    /// <param name="editDto">Новые данные записи (edit-DTO)</param>
     /// <exception cref="KeyNotFoundException">Запись не найдена</exception>
     public virtual async Task<TDto> Update(int id, TEditDto editDto)
     {
