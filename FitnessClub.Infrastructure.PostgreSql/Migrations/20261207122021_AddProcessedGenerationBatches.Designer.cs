@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FitnessClub.Infrastructure.PostgreSql.Migrations
 {
     [DbContext(typeof(FitnessClubDbContext))]
-    [Migration("20261202063743_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261207122021_AddProcessedGenerationBatches")]
+    partial class AddProcessedGenerationBatches
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -591,6 +591,19 @@ namespace FitnessClub.Infrastructure.PostgreSql.Migrations
                             PassportNumber = "4543 105001",
                             SpecializationId = 10
                         });
+                });
+
+            modelBuilder.Entity("FitnessClub.Infrastructure.PostgreSql.Data.ProcessedGenerationBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ProcessedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProcessedGenerationBatches");
                 });
 
             modelBuilder.Entity("FitnessClub.Domain.Entities.Lesson", b =>

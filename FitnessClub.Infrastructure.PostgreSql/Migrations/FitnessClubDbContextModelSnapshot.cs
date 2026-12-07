@@ -590,6 +590,19 @@ namespace FitnessClub.Infrastructure.PostgreSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FitnessClub.Infrastructure.PostgreSql.Data.ProcessedGenerationBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ProcessedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProcessedGenerationBatches");
+                });
+
             modelBuilder.Entity("FitnessClub.Domain.Entities.Lesson", b =>
                 {
                     b.HasOne("FitnessClub.Domain.Entities.Client", "Client")

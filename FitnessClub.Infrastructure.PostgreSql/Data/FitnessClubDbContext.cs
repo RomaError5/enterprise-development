@@ -30,6 +30,11 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
     public DbSet<Lesson> Lessons { get; set; }
 
     /// <summary>
+    /// Пакеты сгенерированных данных
+    /// </summary>
+    public DbSet<ProcessedGenerationBatch> ProcessedGenerationBatches { get; set; }
+
+    /// <summary>
     /// Конфигурация схемы БД: ограничения полей, внешние ключи и seed-данные
     /// </summary>
     /// <param name="modelBuilder">Построитель модели</param>
@@ -112,6 +117,12 @@ public class FitnessClubDbContext(DbContextOptions<FitnessClubDbContext> options
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasData(SeedData.Lessons);
+        });
+
+        modelBuilder.Entity<ProcessedGenerationBatch>(entity =>
+        {
+            // Идентификатор пакета приходит извне, генерация на стороне базы не нужна
+            entity.Property(b => b.Id).ValueGeneratedNever();
         });
     }
 }
