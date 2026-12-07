@@ -40,18 +40,25 @@ public sealed class GenerationTestDatabase : IAsyncDisposable
     /// <returns>Тестовая база с DI-контейнером</returns>
     public static async Task<GenerationTestDatabase> CreateAsync(string fixtureConnectionString)
     {
+        var databaseName = $"fitnessclub_gen_{Guid.NewGuid():N}";
         var connectionString = new NpgsqlConnectionStringBuilder(fixtureConnectionString)
         {
-            Database = $"fitnessclub_gen_{Guid.NewGuid():N}",
+            Database = databaseName,
+        }.ConnectionString;
+
+        var serverConnectionString = new NpgsqlConnectionStringBuilder(fixtureConnectionString)
+        {
+            Database = "postgres",
         }.ConnectionString;
 
         var options = new DbContextOptionsBuilder<FitnessClubDbContext>()
             .UseNpgsql(connectionString)
             .Options;
 
+        await PostgreSqlDatabase.EnsureCreatedAsync(serverConnectionString, databaseName);
+
         await using (var db = new FitnessClubDbContext(options))
         {
-            await db.Database.EnsureDeletedAsync();
             await db.Database.MigrateAsync();
         }
 

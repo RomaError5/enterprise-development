@@ -53,27 +53,57 @@ public sealed class PostgresFixture : IAsyncDisposable
     private Task? _initTask;
 
     /// <summary>
-    /// Строка подключения к тестовой базе fitnessclub_tests;
-    /// тесты импорта клонируют её, чтобы поднять изолированную логическую базу
+    /// Семафор, гарантирующий единственный запуск инициализации при параллельном старте тестовых классов
+    /// </summary>
+    private readonly SemaphoreSlim _initGate = new(1, 1);
+
+    /// <summary>
+    /// Строка подключения к тестовой базе fitnessclub_tests
     /// </summary>
     public string ConnectionString { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Гарантирует, что фикстура инициализирована, и возвращает строку подключения к fitnessclub_tests
+    /// </summary>
+    public async Task<string> GetConnectionStringAsync()
+    {
+        await EnsureInitializedAsync();
+        return ConnectionString;
+    }
 
     /// <summary>
     /// Открывает DI-область
     /// </summary>
     /// <returns>DI-область с DbContext, репозиториями и сервисами</returns>
-    public Task<IServiceScope> CreateScopeAsync()
+    public async Task<IServiceScope> CreateScopeAsync()
     {
-        _initTask ??= InitializeCoreAsync();
+        await EnsureInitializedAsync();
 
-        return AwaitReady();
+        return _services!.CreateScope();
+    }
 
-        async Task<IServiceScope> AwaitReady()
+    /// <summary>
+    /// Запускает инициализацию однократно и дожидается её завершения
+    /// </summary>
+    private async Task EnsureInitializedAsync()
+    {
+        if (_initTask is not null)
         {
             await _initTask;
-
-            return _services!.CreateScope();
+            return;
         }
+
+        await _initGate.WaitAsync();
+        try
+        {
+            _initTask ??= InitializeCoreAsync();
+        }
+        finally
+        {
+            _initGate.Release();
+        }
+
+        await _initTask;
     }
 
     /// <summary>
@@ -106,9 +136,15 @@ public sealed class PostgresFixture : IAsyncDisposable
             .UseNpgsql(connectionString)
             .Options;
 
+        var serverConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
+        {
+            Database = "postgres",
+        }.ConnectionString;
+
         await using (var db = new FitnessClubDbContext(options))
         {
             await db.Database.EnsureDeletedAsync();
+            await PostgreSqlDatabase.EnsureCreatedAsync(serverConnectionString, TestsDatabaseName);
             await db.Database.MigrateAsync();
         }
 

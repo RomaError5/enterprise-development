@@ -20,7 +20,7 @@ public class GeneratedDataImportTests(PostgresFixture postgres)
     [Fact]
     public async Task ImportShouldRemapReferencesAndDeduplicateConcurrentDeliveries()
     {
-        await using var database = await GenerationTestDatabase.CreateAsync(postgres.ConnectionString);
+        await using var database = await GenerationTestDatabase.CreateAsync(await postgres.GetConnectionStringAsync());
         var token = TestContext.Current.CancellationToken;
 
         List<string> existingSpecializationNames;
@@ -76,7 +76,7 @@ public class GeneratedDataImportTests(PostgresFixture postgres)
     [Fact]
     public async Task ReusedPassportInNewMessageShouldRollBackWithoutChangingExistingData()
     {
-        await using var database = await GenerationTestDatabase.CreateAsync(postgres.ConnectionString);
+        await using var database = await GenerationTestDatabase.CreateAsync(await postgres.GetConnectionStringAsync());
         var token = TestContext.Current.CancellationToken;
         var batch = new ClubDataGenerator(53).CreateBatch(2, SeedData.SeedDate.Date);
 
@@ -108,7 +108,7 @@ public class GeneratedDataImportTests(PostgresFixture postgres)
     [Fact]
     public async Task DatabaseFailureShouldRollBackWholeBatchAndAllowRetry()
     {
-        await using var database = await GenerationTestDatabase.CreateAsync(postgres.ConnectionString);
+        await using var database = await GenerationTestDatabase.CreateAsync(await postgres.GetConnectionStringAsync());
         var token = TestContext.Current.CancellationToken;
         await using var context = database.CreateContext();
         await context.Database.ExecuteSqlRawAsync("""
