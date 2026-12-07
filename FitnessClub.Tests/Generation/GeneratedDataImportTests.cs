@@ -116,6 +116,7 @@ public class GeneratedDataImportTests(PostgresFixture postgres)
             """, token);
 
         var batch = new ClubDataGenerator(53).CreateBatch(2, SeedData.SeedDate.Date);
+        batch.MessageId = Guid.NewGuid().ToString();
         await using (var failed = database.Services.CreateAsyncScope())
         {
             await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(() => failed.ServiceProvider
