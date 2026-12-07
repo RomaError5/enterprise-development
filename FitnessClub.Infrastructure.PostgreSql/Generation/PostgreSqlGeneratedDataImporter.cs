@@ -37,7 +37,7 @@ public sealed class PostgreSqlGeneratedDataImporter(
 
         var inserted = await context.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "ProcessedGenerationBatches" ("Id", "ProcessedAt")
-            VALUES ({Guid.Parse(batch.MessageId)}, {DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified)})
+            VALUES ({Guid.Parse(batch.MessageId)}, {DateTime.UtcNow})
             ON CONFLICT ("Id") DO NOTHING
             """, cancellationToken);
         if (inserted == 0)
