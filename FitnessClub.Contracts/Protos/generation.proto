@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+option csharp_namespace = "FitnessClub.Contracts.Generation";
+
+package fitnessclub.generation.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Пол человека
+enum Gender {
+  MALE = 0;
+  FEMALE = 1;
+}
+
+// Специализация: название справочника
+message UpsertSpecialization {
+  string name = 1;
+}
+
+// Клиент: абонемент ограничен датами начала и окончания
+message UpsertClient {
+  string passport_number = 1;
+  string full_name = 2;
+  Gender gender = 3;
+  google.protobuf.Timestamp birth_date = 4;
+  string phone = 5;
+  google.protobuf.Timestamp subscription_start = 6;
+  google.protobuf.Timestamp subscription_end = 7;
+}
+
+// Тренер: специализация задана индексом в списке specializations того же пакета
+message UpsertTrainer {
+  string passport_number = 1;
+  string full_name = 2;
+  Gender gender = 3;
+  google.protobuf.Timestamp birth_date = 4;
+  int32 specialization_index = 5;
+  int32 experience_years = 6;
+}
+
+// Занятие: клиент и тренер заданы индексами соответствующих списков пакета
+message UpsertLesson {
+  int32 client_index = 1;
+  int32 trainer_index = 2;
+  google.protobuf.Timestamp date_start = 3;
+  google.protobuf.Timestamp date_end = 4;
+  string hall = 5;
+  bool is_trial = 6;
+}
+
+// Пакет сгенерированных контрактов
+message GeneratedDataBatch {
+  string message_id = 1;
+  int32 version = 2;
+  repeated UpsertSpecialization specializations = 3;
+  repeated UpsertClient clients = 4;
+  repeated UpsertTrainer trainers = 5;
+  repeated UpsertLesson lessons = 6;
+}
+
+// Сводка по потоку пакетов
+message IngestionSummary {
+  int32 batches_received = 1;
+  int32 batches_imported = 2;
+  int32 batches_skipped = 3;
+  int32 batches_failed = 4;
+  int32 specializations_added = 5;
+  int32 clients_added = 6;
+  int32 trainers_added = 7;
+  int32 lessons_added = 8;
+}
+
+// Приём сгенерированных контрактов
+service GenerationIngestion {
+  rpc IngestBatches(stream GeneratedDataBatch) returns (IngestionSummary);
+}
