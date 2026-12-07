@@ -1,12 +1,16 @@
 // FitnessClub.Api — точка сборки REST-приложения (ASP.NET Core)
 // При старте: ServiceDefaults (телеметрия, health-checks), подключение PostgreSQL через
 // Aspire-интеграцию, регистрация репозиториев и сервисов, Swagger с XML-комментариями
-// всех сборок решения и автоматическое применение миграций с seed-данными
+// всех сборок решения, автоматическое применение миграций с seed-данными,
+// а также gRPC-сервис приёма сгенерированных контрактов (лаба №4)
 
+using FitnessClub.Api.Grpc;
 using FitnessClub.Api.Infrastructure;
 using FitnessClub.Application;
+using FitnessClub.Contracts.Interfaces;
 using FitnessClub.Infrastructure.PostgreSql;
 using FitnessClub.Infrastructure.PostgreSql.Data;
+using FitnessClub.Infrastructure.PostgreSql.Generation;
 using FitnessClub.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -21,6 +25,10 @@ builder.Services.AddPostgreSqlRepositories();
 
 // CRUD- и аналитические сервисы
 builder.Services.AddApplicationServices();
+
+// gRPC-сервер и атомарный импортер пакетов
+builder.Services.AddScoped<IGeneratedDataImporter, PostgreSqlGeneratedDataImporter>();
+builder.Services.AddGrpc();
 
 builder.Services
     .AddControllers()
@@ -78,5 +86,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.MapControllers();
+app.MapGrpcService<GenerationIngestionService>();
 app.MapDefaultEndpoints();
 app.Run();

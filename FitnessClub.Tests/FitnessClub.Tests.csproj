@@ -27,14 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Ссылка на AppHost обязательна для Aspire.Hosting.Testing: фикстура запускает
-         настоящий оркестратор через DistributedApplicationTestingBuilder.CreateAsync
-         <Projects.FitnessClub_AppHost> (класс Projects генерирует AppHost-SDK) -->
+
     <ProjectReference Include="..\FitnessClub.AppHost\FitnessClub.AppHost.csproj" />
-    <!-- Сервисы бизнес-логики: часть тестов проверяет AnalyticsService целиком —
-         до SQL, порождённого EF Core в аналитическом репозитории -->
     <ProjectReference Include="..\FitnessClub.Application\FitnessClub.Application.csproj" />
+    <ProjectReference Include="..\FitnessClub.Contracts\FitnessClub.Contracts.csproj" />
     <ProjectReference Include="..\FitnessClub.Domain\FitnessClub.Domain.csproj" />
+    <ProjectReference Include="..\FitnessClub.Generator\FitnessClub.Generator.csproj" />
     <ProjectReference Include="..\FitnessClub.Infrastructure.PostgreSql\FitnessClub.Infrastructure.PostgreSql.csproj" />
   </ItemGroup>
 
