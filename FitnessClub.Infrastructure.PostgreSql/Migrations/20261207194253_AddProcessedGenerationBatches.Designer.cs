@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FitnessClub.Infrastructure.PostgreSql.Migrations
 {
     [DbContext(typeof(FitnessClubDbContext))]
-    [Migration("20261207170251_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261207194253_AddProcessedGenerationBatches")]
+    partial class AddProcessedGenerationBatches
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

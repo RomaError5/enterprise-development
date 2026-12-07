@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FitnessClub.Infrastructure.PostgreSql.Migrations
 {
     [DbContext(typeof(FitnessClubDbContext))]
-    [Migration("20261207122021_AddProcessedGenerationBatches")]
-    partial class AddProcessedGenerationBatches
+    [Migration("20261207194103_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -599,7 +599,7 @@ namespace FitnessClub.Infrastructure.PostgreSql.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ProcessedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
