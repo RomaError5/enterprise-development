@@ -115,8 +115,11 @@ public class GeneratedDataImportTests(PostgresFixture postgres)
             ALTER TABLE "Lessons" ADD CONSTRAINT "RejectGeneratedTestData" CHECK ("Id" < 100)
             """, token);
 
+        await context.Database.ExecuteSqlRawAsync("""
+            SELECT setval(pg_get_serial_sequence('"Lessons"', 'Id'), 100, false)
+            """, token);
+
         var batch = new ClubDataGenerator(53).CreateBatch(2, SeedData.SeedDate.Date);
-        batch.MessageId = Guid.NewGuid().ToString();
         await using (var failed = database.Services.CreateAsyncScope())
         {
             await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(() => failed.ServiceProvider
