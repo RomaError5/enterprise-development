@@ -11,7 +11,6 @@ namespace FitnessClub.Tests.Infrastructure;
 
 /// <summary>
 /// Отдельная логическая база для тестов импорта сгенерированных пакетов:
-/// изолирует тесты лабы №4 от остальных тестов коллекции, работающих с fitnessclub_tests
 /// </summary>
 public sealed class GenerationTestDatabase : IAsyncDisposable
 {
