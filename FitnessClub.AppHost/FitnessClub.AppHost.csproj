@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\FitnessClub.Api\FitnessClub.Api.csproj" />
+		<ProjectReference Include="..\FitnessClub.ClientHost\FitnessClub.ClientHost.csproj" />
 	</ItemGroup>
 
 </Project>

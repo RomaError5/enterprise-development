@@ -1,0 +1,185 @@
+@page "/specializations"
+@inject ClubApiClient Api
+
+<PageTitle>Специализации — FitnessClub</PageTitle>
+
+<h1>Специализации</h1>
+<p class="lead">
+    Справочник видов деятельности тренеров: йога, пилатес, бокс и другие направления.
+    Название — до 100 символов, дубликаты отклоняются сервером.
+</p>
+
+<div class="toolbar">
+    <input type="text" placeholder="Поиск по названию…" @bind="search" @bind:event="oninput" />
+    <button class="btn btn-primary" @onclick="BeginCreate">Добавить специализацию</button>
+    @if (loading)
+    {
+        <span class="muted">Обновление…</span>
+    }
+</div>
+
+@if (error is not null)
+{
+    <div class="error-banner">@error</div>
+}
+@if (success is not null)
+{
+    <div class="success-banner">@success</div>
+}
+
+@if (form is not null)
+{
+    <EditForm Model="form" OnValidSubmit="SaveAsync" class="edit-card">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="form-title">@(editingId is null ? "Новая специализация" : $"Редактирование специализации №{editingId}")</div>
+        <div class="form-row">
+            <div class="form-field">
+                <label>Название</label>
+                <InputText @bind-Value="form.Name" placeholder="Например: Стретчинг" />
+                <ValidationMessage For="() => form.Name" />
+            </div>
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <button type="button" @onclick="Cancel">Отмена</button>
+        </div>
+    </EditForm>
+}
+
+@if (deletingId is { } id)
+{
+    <div class="error-banner">
+        Удалить специализацию «@(specializations.FirstOrDefault(s => s.Id == id)?.Name)»?
+        <button class="btn btn-danger btn-sm" @onclick="() => ConfirmDeleteAsync(id)">Удалить</button>
+        <button class="btn btn-sm" @onclick="() => deletingId = null">Отмена</button>
+    </div>
+}
+
+@if (!filtered.Any() && !loading)
+{
+    <p class="empty-note">Ничего не найдено.</p>
+}
+else
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="num">№</th>
+                <th>Название</th>
+                <th class="row-actions">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var specialization in filtered)
+            {
+                <tr>
+                    <td class="num">@specialization.Id</td>
+                    <td>@specialization.Name</td>
+                    <td class="row-actions">
+                        <button class="btn btn-sm" @onclick="() => BeginEdit(specialization)">Изменить</button>
+                        <button class="btn btn-danger btn-sm" @onclick="() => deletingId = specialization.Id">Удалить</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<SpecializationDto> specializations = [];
+    private string search = string.Empty;
+    private SpecializationEditDto? form;
+    private int? editingId;
+    private int? deletingId;
+    private string? error;
+    private string? success;
+    private bool loading;
+
+    private IEnumerable<SpecializationDto> filtered =>
+        string.IsNullOrWhiteSpace(search)
+            ? specializations
+            : specializations.Where(s => s.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync() => await ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        loading = true;
+        try
+        {
+            specializations = await Api.GetSpecializationsAsync();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private void BeginCreate()
+    {
+        editingId = null;
+        form = new SpecializationEditDto();
+        error = null;
+        success = null;
+    }
+
+    private void BeginEdit(SpecializationDto dto)
+    {
+        editingId = dto.Id;
+        form = new SpecializationEditDto { Name = dto.Name };
+        error = null;
+        success = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            if (editingId is null)
+            {
+                await Api.CreateSpecializationAsync(form!);
+                success = "Специализация добавлена.";
+            }
+            else
+            {
+                await Api.UpdateSpecializationAsync(editingId.Value, form!);
+                success = "Специализация обновлена.";
+            }
+
+            form = null;
+            editingId = null;
+            await ReloadAsync();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private void Cancel()
+    {
+        form = null;
+        editingId = null;
+    }
+
+    private async Task ConfirmDeleteAsync(int id)
+    {
+        try
+        {
+            await Api.DeleteSpecializationAsync(id);
+            deletingId = null;
+            success = "Специализация удалена.";
+            await ReloadAsync();
+        }
+        catch (ApiException ex)
+        {
+            deletingId = null;
+            error = ex.Message;
+        }
+    }
+}

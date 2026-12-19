@@ -1,0 +1,40 @@
+@* InputDateTime — поле ввода даты со временем (input type="datetime-local").
+   Blazor из коробки не имеет компонента для дат со временем: InputDate теряет время.
+   Значение форматируется как yyyy-MM-ddTHH:mm и парсится инвариантно, поэтому
+   часовой пояс и культура браузера не влияют на передаваемое значение. *@
+@inherits InputBase<DateTime>
+
+<input type="datetime-local"
+       id="@Id"
+       class="@CssClass"
+       value="@FormatValue(CurrentValue)"
+       @oninput="HandleInput" />
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private void HandleInput(ChangeEventArgs e)
+    {
+        // CurrentValueAsString -> TryParseValueFromString с валидацией
+        CurrentValueAsString = e.Value?.ToString();
+    }
+
+    protected override bool TryParseValueFromString(string? value, out DateTime result, out string? validationErrorMessage)
+    {
+        if (DateTime.TryParseExact(value, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+            || DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+        {
+            result = parsed;
+            validationErrorMessage = null;
+            return true;
+        }
+
+        result = default;
+        validationErrorMessage = "Некорректное значение даты и времени";
+        return false;
+    }
+
+    private static string FormatValue(DateTime value) =>
+        value == default ? string.Empty : value.ToString("yyyy-MM-ddTHH:mm");
+}

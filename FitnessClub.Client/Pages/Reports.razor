@@ -1,0 +1,288 @@
+@page "/reports"
+@inject ClubApiClient Api
+
+<PageTitle>Отчёты — FitnessClub</PageTitle>
+
+<h1>Отчёты и аналитика</h1>
+<p class="lead">
+    Пять аналитических запросов варианта 53: опытные тренеры, просроченные абонементы,
+    доступность залов, расписание зала на текущий месяц и самые популярные тренеры.
+    Каждый отчёт выполняется запросом к API и показывает серверные данные, включая данные генератора.
+</p>
+
+@if (error is not null)
+{
+    <div class="error-banner">@error</div>
+}
+
+@* 1. Тренеры с заданным стажем *@
+<div class="report-block">
+    <h2>Тренеры со стажем не менее заданного</h2>
+    <div class="toolbar">
+        <label>Стаж, лет: <input type="number" min="0" max="100" @bind="minYears" /></label>
+        <button class="btn btn-primary" @onclick="LoadExperiencedAsync">Запросить</button>
+        @if (experiencedLoading)
+        {
+            <span class="muted">Загрузка…</span>
+        }
+    </div>
+    @if (experienced is not null)
+    {
+        @if (experienced.Count == 0)
+        {
+            <p class="empty-note">Подходящих тренеров нет.</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr><th class="num">№</th><th>ФИО</th><th>Специализация</th><th class="num">Стаж, лет</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var trainer in experienced)
+                    {
+                        <tr>
+                            <td class="num">@trainer.Id</td>
+                            <td>@trainer.FullName</td>
+                            <td><span class="badge">@trainer.Specialization.Name</span></td>
+                            <td class="num">@trainer.ExperienceYears</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@* 2. Клиенты с просроченным абонементом *@
+<div class="report-block">
+    <h2>Клиенты с просроченным абонементом</h2>
+    <div class="toolbar">
+        <button class="btn btn-primary" @onclick="LoadExpiredAsync">Запросить</button>
+        @if (expiredLoading)
+        {
+            <span class="muted">Загрузка…</span>
+        }
+    </div>
+    @if (expired is not null)
+    {
+        @if (expired.Count == 0)
+        {
+            <p class="empty-note">Просроченных абонементов нет.</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr><th class="num">№</th><th>ФИО</th><th>Телефон</th><th>Абонемент до</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in expired)
+                    {
+                        <tr>
+                            <td class="num">@client.Id</td>
+                            <td>@client.FullName</td>
+                            <td>@client.Phone</td>
+                            <td>@client.SubscriptionEnd.ToString("dd.MM.yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@* 3. Доступность зала *@
+<div class="report-block">
+    <h2>Доступность зала</h2>
+    <p class="muted">Укажите зал и момент времени: сервер проверит, нет ли в это время занятия.</p>
+    <div class="toolbar">
+        <label>Зал: <input type="text" placeholder="Зал 1" @bind="availabilityHall" /></label>
+        <label>Время: <InputDateTime @bind-Value="availabilityTime" /></label>
+        <button class="btn btn-primary" @onclick="LoadAvailabilityAsync">Проверить</button>
+        @if (availabilityLoading)
+        {
+            <span class="muted">Загрузка…</span>
+        }
+    </div>
+    @if (availability is not null)
+    {
+        @if (availability.IsAvailable)
+        {
+            <p class="result-available">Зал «@availability.Hall» свободен в @availability.CheckedTime.ToString("dd.MM.yyyy HH:mm").</p>
+        }
+        else
+        {
+            <p class="result-busy">Зал «@availability.Hall» занят в @availability.CheckedTime.ToString("dd.MM.yyyy HH:mm").</p>
+        }
+    }
+</div>
+
+@* 4. Занятия текущего месяца в зале *@
+<div class="report-block">
+    <h2>Занятия текущего месяца в выбранном зале</h2>
+    <div class="toolbar">
+        <label>Зал: <input type="text" placeholder="Зал 1" @bind="lessonsHall" /></label>
+        <button class="btn btn-primary" @onclick="LoadHallLessonsAsync">Запросить</button>
+        @if (hallLessonsLoading)
+        {
+            <span class="muted">Загрузка…</span>
+        }
+    </div>
+    @if (hallLessons is not null)
+    {
+        @if (hallLessons.Count == 0)
+        {
+            <p class="empty-note">В этом зале занятий в текущем месяце нет.</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr><th class="num">№</th><th>Клиент</th><th>Тренер</th><th>Начало</th><th>Окончание</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var lesson in hallLessons)
+                    {
+                        <tr>
+                            <td class="num">@lesson.Id</td>
+                            <td>@lesson.Client.FullName</td>
+                            <td>@lesson.Trainer.FullName</td>
+                            <td>@lesson.DateStart.ToString("dd.MM HH:mm")</td>
+                            <td>@lesson.DateEnd.ToString("dd.MM HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@* 5. Топ популярных тренеров *@
+<div class="report-block">
+    <h2>Топ популярных тренеров по числу занятий</h2>
+    <div class="toolbar">
+        <label>Размер выборки: <input type="number" min="1" max="50" @bind="topCount" /></label>
+        <button class="btn btn-primary" @onclick="LoadTopTrainersAsync">Запросить</button>
+        @if (topLoading)
+        {
+            <span class="muted">Загрузка…</span>
+        }
+    </div>
+    @if (topTrainers is not null)
+    {
+        @if (topTrainers.Count == 0)
+        {
+            <p class="empty-note">Данных пока нет.</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr><th>Место</th><th>ФИО тренера</th><th class="num">Число занятий</th></tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < topTrainers.Count; i++)
+                    {
+                        var place = i + 1;
+                        <tr>
+                            <td>@place</td>
+                            <td>@topTrainers[i].FullName</td>
+                            <td class="num">@topTrainers[i].LessonsCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@code {
+    private string? error;
+
+    // 1. Опытные тренеры
+    private int minYears = 5;
+    private IReadOnlyList<TrainerDto>? experienced;
+    private bool experiencedLoading;
+
+    // 2. Просроченные абонементы
+    private IReadOnlyList<ClientDto>? expired;
+    private bool expiredLoading;
+
+    // 3. Доступность зала
+    private string availabilityHall = "Зал 1";
+    private DateTime availabilityTime = DateTime.Today.AddDays(1).AddHours(10);
+    private HallAvailabilityDto? availability;
+    private bool availabilityLoading;
+
+    // 4. Занятия месяца в зале
+    private string lessonsHall = "Зал 1";
+    private IReadOnlyList<LessonDto>? hallLessons;
+    private bool hallLessonsLoading;
+
+    // 5. Топ тренеров
+    private int topCount = 5;
+    private IReadOnlyList<PopularTrainerDto>? topTrainers;
+    private bool topLoading;
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        error = null;
+        try
+        {
+            await action();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task LoadExperiencedAsync()
+    {
+        experiencedLoading = true;
+        await RunAsync(async () => experienced = await Api.GetExperiencedTrainersAsync(minYears));
+        experiencedLoading = false;
+    }
+
+    private async Task LoadExpiredAsync()
+    {
+        expiredLoading = true;
+        await RunAsync(async () => expired = await Api.GetClientsWithExpiredSubscriptionAsync());
+        expiredLoading = false;
+    }
+
+    private async Task LoadAvailabilityAsync()
+    {
+        if (string.IsNullOrWhiteSpace(availabilityHall))
+        {
+            error = "Укажите название зала.";
+            return;
+        }
+
+        availabilityLoading = true;
+        availability = null;
+        await RunAsync(async () => availability = await Api.CheckHallAvailabilityAsync(availabilityHall, availabilityTime));
+        availabilityLoading = false;
+    }
+
+    private async Task LoadHallLessonsAsync()
+    {
+        if (string.IsNullOrWhiteSpace(lessonsHall))
+        {
+            error = "Укажите название зала.";
+            return;
+        }
+
+        hallLessonsLoading = true;
+        await RunAsync(async () => hallLessons = await Api.GetHallLessonsAsync(lessonsHall));
+        hallLessonsLoading = false;
+    }
+
+    private async Task LoadTopTrainersAsync()
+    {
+        topLoading = true;
+        await RunAsync(async () => topTrainers = await Api.GetTopTrainersAsync(topCount));
+        topLoading = false;
+    }
+}
