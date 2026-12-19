@@ -72,15 +72,6 @@ public sealed class PostgresFixture : IAsyncDisposable
     }
 
     /// <summary>
-    /// Возвращает HTTP-адрес клиентского приложения (ресурс "client" из AppHost)
-    /// </summary>
-    public async Task<Uri> GetClientAddressAsync()
-    {
-        await EnsureInitializedAsync();
-        return _app!.GetEndpoint("client", "http");
-    }
-
-    /// <summary>
     /// Открывает DI-область
     /// </summary>
     /// <returns>DI-область с DbContext, репозиториями и сервисами</returns>
@@ -129,14 +120,6 @@ public sealed class PostgresFixture : IAsyncDisposable
 
         await _app.ResourceNotifications
             .WaitForResourceHealthyAsync("postgres")
-            .WaitAsync(_startupTimeout);
-
-        await _app.ResourceNotifications
-            .WaitForResourceHealthyAsync("api")
-            .WaitAsync(_startupTimeout);
-
-        await _app.ResourceNotifications
-            .WaitForResourceHealthyAsync("client")
             .WaitAsync(_startupTimeout);
 
         var appHostConnectionString = await _app.GetConnectionStringAsync(DatabaseResourceName)
