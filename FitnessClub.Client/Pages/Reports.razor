@@ -236,6 +236,10 @@
         {
             error = ex.Message;
         }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
+        }
     }
 
     private async Task LoadExperiencedAsync()

@@ -16,11 +16,13 @@
 
     private void HandleInput(ChangeEventArgs e)
     {
-        // CurrentValueAsString -> TryParseValueFromString с валидацией
         CurrentValueAsString = e.Value?.ToString();
     }
 
-    protected override bool TryParseValueFromString(string? value, out DateTime result, out string? validationErrorMessage)
+    protected override bool TryParseValueFromString(
+        string? value, 
+        out DateTime result, 
+        out string? validationErrorMessage)
     {
         if (DateTime.TryParseExact(value, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
             || DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))

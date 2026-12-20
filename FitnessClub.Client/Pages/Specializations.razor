@@ -109,10 +109,15 @@ else
         try
         {
             specializations = await Api.GetSpecializationsAsync();
+            error = null;
         }
         catch (ApiException ex)
         {
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
         finally
         {
@@ -138,6 +143,7 @@ else
 
     private async Task SaveAsync()
     {
+        error = null;
         try
         {
             if (editingId is null)
@@ -158,6 +164,10 @@ else
         catch (ApiException ex)
         {
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
     }
 
@@ -180,6 +190,11 @@ else
         {
             deletingId = null;
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            deletingId = null;
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
     }
 }

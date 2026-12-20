@@ -162,10 +162,15 @@ else
             lessons = await Api.GetLessonsAsync();
             clients = await Api.GetClientsAsync();
             trainers = await Api.GetTrainersAsync();
+            error = null;
         }
         catch (ApiException ex)
         {
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
         finally
         {
@@ -208,6 +213,7 @@ else
 
     private async Task SaveAsync()
     {
+        error = null;
         if (form!.DateEnd <= form.DateStart)
         {
             error = "Дата окончания занятия должна быть позже даты начала.";
@@ -235,6 +241,10 @@ else
         {
             error = ex.Message;
         }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
+        }
     }
 
     private void Cancel()
@@ -256,6 +266,11 @@ else
         {
             deletingId = null;
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            deletingId = null;
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
     }
 }

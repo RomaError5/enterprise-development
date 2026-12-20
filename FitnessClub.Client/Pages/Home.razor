@@ -73,9 +73,9 @@
         {
             error = $"Не удалось загрузить данные: {ex.Message}";
         }
-        catch (HttpRequestException ex)
+        catch (HttpRequestException)
         {
-            error = $"Сервер недоступен: {ex.Message}";
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
         finally
         {

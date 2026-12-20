@@ -175,10 +175,15 @@ else
         try
         {
             clients = await Api.GetClientsAsync();
+            error = null;
         }
         catch (ApiException ex)
         {
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
         finally
         {
@@ -220,6 +225,7 @@ else
 
     private async Task SaveAsync()
     {
+        error = null;
         if (form!.SubscriptionEnd is { } end && end.Date < form.SubscriptionStart.Date)
         {
             error = "Дата окончания абонемента не может быть раньше даты начала.";
@@ -247,6 +253,10 @@ else
         {
             error = ex.Message;
         }
+        catch (HttpRequestException)
+        {
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
+        }
     }
 
     private void Cancel()
@@ -268,6 +278,11 @@ else
         {
             deletingId = null;
             error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            deletingId = null;
+            error = "Сервер недоступен. Проверьте, что REST API запущен, и попробуйте ещё раз.";
         }
     }
 }

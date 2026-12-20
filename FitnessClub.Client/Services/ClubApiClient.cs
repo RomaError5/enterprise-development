@@ -13,13 +13,10 @@ namespace FitnessClub.Client.Services;
 /// </summary>
 public sealed class ClubApiClient(HttpClient http)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
     {
-        // API сериализует enum-ы строками (JsonStringEnumConverter на сервере)
         Converters = { new JsonStringEnumConverter() },
     };
-
-    // ─── Специализации ───
 
     public Task<IReadOnlyList<SpecializationDto>> GetSpecializationsAsync() =>
         GetAsync<IReadOnlyList<SpecializationDto>>("api/specializations");
@@ -32,9 +29,6 @@ public sealed class ClubApiClient(HttpClient http)
 
     public Task DeleteSpecializationAsync(int id) =>
         SendAsync(HttpMethod.Delete, $"api/specializations/{id}");
-
-    // ─── Клиенты ───
-
     public Task<IReadOnlyList<ClientDto>> GetClientsAsync() =>
         GetAsync<IReadOnlyList<ClientDto>>("api/clients");
 
@@ -46,8 +40,6 @@ public sealed class ClubApiClient(HttpClient http)
 
     public Task DeleteClientAsync(int id) =>
         SendAsync(HttpMethod.Delete, $"api/clients/{id}");
-
-    // ─── Тренеры ───
 
     public Task<IReadOnlyList<TrainerDto>> GetTrainersAsync() =>
         GetAsync<IReadOnlyList<TrainerDto>>("api/trainers");
@@ -61,8 +53,6 @@ public sealed class ClubApiClient(HttpClient http)
     public Task DeleteTrainerAsync(int id) =>
         SendAsync(HttpMethod.Delete, $"api/trainers/{id}");
 
-    // ─── Занятия ───
-
     public Task<IReadOnlyList<LessonDto>> GetLessonsAsync() =>
         GetAsync<IReadOnlyList<LessonDto>>("api/lessons");
 
@@ -74,8 +64,6 @@ public sealed class ClubApiClient(HttpClient http)
 
     public Task DeleteLessonAsync(int id) =>
         SendAsync(HttpMethod.Delete, $"api/lessons/{id}");
-
-    // ─── Аналитика (вариант 53) ───
 
     public Task<IReadOnlyList<TrainerDto>> GetExperiencedTrainersAsync(int minYears) =>
         GetAsync<IReadOnlyList<TrainerDto>>($"api/analytics/trainers/experienced?minYears={minYears}");
@@ -91,24 +79,21 @@ public sealed class ClubApiClient(HttpClient http)
 
     public Task<IReadOnlyList<PopularTrainerDto>> GetTopTrainersAsync(int count) =>
         GetAsync<IReadOnlyList<PopularTrainerDto>>($"api/analytics/trainers/top?count={count}");
-
-    // ─── Транспорт ───
-
     private async Task<T> GetAsync<T>(string requestUri)
     {
         using var response = await http.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead);
         await EnsureSuccessAsync(response);
-        return (await response.Content.ReadFromJsonAsync<T>(JsonOptions))!;
+        return (await response.Content.ReadFromJsonAsync<T>(_jsonOptions))!;
     }
 
     private async Task<T> SendAsync<T>(HttpMethod method, string requestUri, object dto)
     {
         using var response = await http.SendAsync(new HttpRequestMessage(method, requestUri)
         {
-            Content = JsonContent.Create(dto, options: JsonOptions),
+            Content = JsonContent.Create(dto, options: _jsonOptions),
         });
         await EnsureSuccessAsync(response);
-        return (await response.Content.ReadFromJsonAsync<T>(JsonOptions))!;
+        return (await response.Content.ReadFromJsonAsync<T>(_jsonOptions))!;
     }
 
     private async Task SendAsync(HttpMethod method, string requestUri)
@@ -161,11 +146,10 @@ public sealed class ClubApiClient(HttpClient http)
 
                     foreach (var item in field.Value.EnumerateArray())
                     {
-                        if (item.ValueKind == JsonValueKind.String
-                            && !string.IsNullOrWhiteSpace(item.GetString())
-                            && !parts.Contains(item.GetString()))
+                        var text = item.GetString();
+                        if (item.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(text) && !parts.Contains(text))
                         {
-                            parts.Add(item.GetString()!);
+                            parts.Add(text);
                         }
                     }
                 }
